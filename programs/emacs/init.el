@@ -522,7 +522,18 @@
   :mode "zshrc\\'")
 
 (use-package envrc
-  :init (envrc-global-mode))
+  :init (envrc-global-mode)
+  :config
+  (defun st/envrc-propagate-to-new-buffer (buf)
+    (when (and (buffer-live-p buf) (bound-and-true-p envrc-mode))
+      (let ((path exec-path)
+            (env process-environment))
+        (with-current-buffer buf
+          (setq-local exec-path path)
+          (setq-local process-environment env))))
+    buf)
+  (advice-add 'generate-new-buffer :filter-return #'st/envrc-propagate-to-new-buffer)
+  (advice-add 'get-buffer-create :filter-return #'st/envrc-propagate-to-new-buffer))
 
 (use-package minions
   :config (minions-mode 1))
