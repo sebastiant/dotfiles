@@ -4,6 +4,7 @@
     "1password"
     "1password-cli"
     "1password-gui"
+    "claude-code"
     "dropbox"
     "firefox-bin"
     "firefox-bin-unwrapped"

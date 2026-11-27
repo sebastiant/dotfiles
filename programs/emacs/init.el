@@ -1,3 +1,4 @@
+;;; -*- lexical-binding: t -*-
 (setq user-full-name "Sebastian Tunberg")
 (setq user-mail-address "sebastian.tunberg@gmail.com")
 
@@ -553,6 +554,26 @@
   :bind ("C-c z" . devdocs-lookup))
 (use-package eat
   :bind ("C-c e" . eat))
+
+(use-package agent-shell
+  :bind (("C-c a a" . st/agent-shell)
+         ("C-c a c" . st/agent-shell-claude-code)
+         ("C-c a x" . st/agent-shell-codex))
+  (defun st/agent-shell--with-devshell-env (command)
+    (let ((env (agent-shell-make-environment-variables :inherit-env t)))
+      (setq agent-shell-anthropic-claude-environment env
+            agent-shell-openai-codex-environment env))
+    (call-interactively command))
+  (defun st/agent-shell ()
+    (interactive)
+    (st/agent-shell--with-devshell-env #'agent-shell))
+  (defun st/agent-shell-claude-code ()
+    (interactive)
+    (st/agent-shell--with-devshell-env #'agent-shell-anthropic-start-claude-code))
+  (defun st/agent-shell-codex ()
+    (interactive)
+    (st/agent-shell--with-devshell-env #'agent-shell-openai-start-codex)))
+
 (use-package sql
   :hook (sql-mode . lsp-deferred)
   :bind (:map sql-mode-map

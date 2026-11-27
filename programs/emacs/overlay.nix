@@ -3,6 +3,7 @@ let
   packages = epkgs:
     (with epkgs; [
       ace-window
+      agent-shell
       alchemist
       beacon
       breadcrumb

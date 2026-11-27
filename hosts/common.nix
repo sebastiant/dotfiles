@@ -11,6 +11,10 @@
     packages = with pkgs; [
       cabal-install
       caddy
+      claude-agent-acp
+      claude-code
+      codex
+      codex-acp
       dig
       file
       gawk
