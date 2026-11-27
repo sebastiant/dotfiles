@@ -262,13 +262,21 @@
 (use-package eglot
   :bind (:map eglot-mode-map
               ("C-c l a" . eglot-code-actions))
-  :hook ((envrc-after-update-hook . eglot-reconnect)
-         (envrc-after-update-hook . my/start-eglot-after-envrc))
-  :config
-  (add-to-list 'eglot-server-programs '(haskell-ts-mode . ("haskell-language-server" "--lsp")))
   :custom
   (eglot-autoshutdown t)
-  (eglot-confirm-server-initiated-edits nil))
+  (eglot-confirm-server-initiated-edits nil)
+  (eglot-connect-timeout 120)
+  :config
+  (add-to-list 'eglot-server-programs '(haskell-ts-mode . ("haskell-language-server" "--lsp")))
+  (with-eval-after-load 'envrc
+    (defun st/eglot-sync-with-envrc (buf &rest _)
+      (when (buffer-live-p buf)
+        (with-current-buffer buf
+          (when (derived-mode-p 'haskell-ts-mode)
+            (if-let ((server (eglot-current-server)))
+                (eglot-reconnect server)
+              (eglot-ensure))))))
+    (advice-add 'envrc--apply :after #'st/eglot-sync-with-envrc)))
 
 (use-package python-ts-mode
   :bind (:map python-ts-mode-map ("C-c c" . run-python))
