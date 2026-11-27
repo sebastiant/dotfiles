@@ -70,5 +70,5 @@ let
       yasnippet
     ]);
 in {
-  emacsSebastiant = (prev.emacsPackagesFor prev.emacs30).emacsWithPackages packages;
+  emacsSebastiant = (prev.emacsPackagesFor prev.emacs).emacsWithPackages packages;
 }

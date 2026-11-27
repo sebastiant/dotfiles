@@ -4,7 +4,6 @@
     "1password"
     "1password-cli"
     "1password-gui"
-    "discord"
     "dropbox"
     "firefox-bin"
     "firefox-bin-unwrapped"

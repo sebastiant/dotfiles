@@ -11,7 +11,6 @@
   boot.initrd.luks.devices = {
     root = {
       device = "/dev/nvme0n1p2";
-      preLVM = true;
     };
   };
 
@@ -44,6 +43,7 @@
 
 
   services.throttled.enable = true;
+  services.upower.enable = true;
 
   time.timeZone = "Europe/Stockholm";
 
@@ -92,7 +92,6 @@
     enable = true;
     alsa.enable = true;
     pulse.enable = true;
-    jack.enable = true;
   };
   xdg.portal = {
     enable = true;

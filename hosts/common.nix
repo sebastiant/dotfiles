@@ -12,7 +12,6 @@
       cabal-install
       caddy
       dig
-      discord
       file
       gawk
       gnupg
