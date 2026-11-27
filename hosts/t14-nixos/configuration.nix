@@ -4,6 +4,10 @@
 
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
+  # Without this, the USB controller suspends ports on boot and some devices
+  # (e.g. the Microsoft mouse dongle) never properly wake up -- they need a
+  # physical replug every time. Disabling autosuspend keeps ports powered.
+  boot.kernelParams = [ "usbcore.autosuspend=-1" ];
   boot.initrd.luks.devices = {
     root = {
       device = "/dev/nvme0n1p2";
