@@ -16,7 +16,7 @@ in {
   programs.zsh.shellAliases.bat = "batcat";
 
   home.packages = with pkgs; [
-    _1password
+    _1password-cli
     arandr
     autorandr
     blink1-tool
@@ -26,9 +26,9 @@ in {
     esbuild
     espeak
     flameshot
-    gnome-icon-theme
+    adwaita-icon-theme
     libnotify
-    mysql
+    mariadb
     nixFlakes
     pavucontrol
     picom

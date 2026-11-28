@@ -10,13 +10,11 @@
 * About
 This repository contains my systems setup.
 I have three hosts set up by this repository:
-- A Lenovo laptop running [[https://nixos.org/][NixOS]]
+- A Lenovo ThinkPad T14 running [[https://nixos.org/][NixOS]]
 - The same Lenovo laptop running [[https://www.debian.org/][GNU/Linux debian]]. This setup is kept as a reference - I don't use it myself any longer.
-- A Macbook running macOS
-I use [[https://nixos.org/][nix]] as package manager for all hosts.
+- A MacBook running macOS, set up with [[https://github.com/nix-darwin/nix-darwin][nix-darwin]] for system packages and fonts
 I use [[https://github.com/nix-community/home-manager][Home Manager]] to declare nix packages and configuration to use.
-For the macbook I additionally use [[https://github.com/LnL7/nix-darwin][nix-darwin]] to set up system packages and fonts.
-All hosts are configured from their respective [[/hosts][/hosts]] directory, [[hosts/common.nix][hosts/common.nix]] contain shared configuration and program-specific configuration live under [[/programs/][/programs/]]
+The hosts are configured from [[hosts/t14-nixos][hosts/t14-nixos]], [[hosts/t14-debian][hosts/t14-debian]] and [[hosts/macbook][hosts/macbook]], [[hosts/common.nix][hosts/common.nix]] contain shared configuration and program-specific configuration live under [[/programs/][/programs/]]
 Packages and services are set up both system-wide as well as via home-manager in a maybe not very clear way. The background is that I use these systems mainly via a single user.
 * Questions or assistance
 I am happy to answer any questions about the contents of this repository or get newcomers started in the world of nix! Send me a message on Discord: sebastiant#6342
@@ -48,13 +46,17 @@ I am happy to answer any questions about the contents of this repository or get 
     #+begin_src shell
       $ nixos-rebuild switch --upgrade --flake --upgrade --sudo
     #+end_src
-  - Linux
+  - Debian
     I don't use this any longer and it is only kept for reference
     #+begin_src shell
-    $ nix build && ./result/activate
+      $ nix build '.#homeConfigurations.debian.activationPackage' && ./result/activate
     #+end_src
   - macOS
     #+begin_src shell
-    $ nix build && sudo ./result/activate
+      $ sudo nix run nix-darwin -- switch --flake '.#macbook'
+    #+end_src
+    After the first generation, =darwin-rebuild= is on the path:
+    #+begin_src shell
+      $ sudo darwin-rebuild switch --flake '.#macbook'
     #+end_src
 # End:

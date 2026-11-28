@@ -1,6 +1,5 @@
 {
-  description =
-    "NixOS configuration and home-manager configurations for mac and debian gnu/linux";
+  description = "NixOS, nix-darwin and home-manager configurations for a ThinkPad T14 (NixOS and Debian) and a MacBook";
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
     nixos-hardware.url = "github:nixos/nixos-hardware/master";
@@ -9,9 +8,15 @@
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # nixpkgs dropped x86_64-darwin in 26.11; 26.05 supports it until the end of 2026
+    nixpkgs-darwin.url = "github:nixos/nixpkgs/nixpkgs-26.05-darwin";
+    home-manager-darwin = {
+      url = "github:nix-community/home-manager/release-26.05";
+      inputs.nixpkgs.follows = "nixpkgs-darwin";
+    };
     darwin = {
-      url = "github:lnl7/nix-darwin/master";
-      inputs.nixpkgs.follows = "nixpkgs";
+      url = "github:nix-darwin/nix-darwin/nix-darwin-26.05";
+      inputs.nixpkgs.follows = "nixpkgs-darwin";
     };
     syncorate-el.url = "github:sebastiant/syncorate.el";
     git-mob = {
@@ -28,37 +33,44 @@
     };
   };
 
-
-  outputs = { combobulate, swarm, git-mob, syncorate-el, darwin, home-manager, nur, nixos-hardware, nixpkgs, ... }:
+  outputs = { combobulate, swarm, git-mob, syncorate-el, darwin, home-manager-darwin, home-manager, nur, nixos-hardware, nixpkgs, ... }:
     let
-      sebastiant-emacs-overlay = import ./programs/emacs/overlay.nix;
-      swarm-overlay = import ./programs/emacs/swarm.nix;
-      combobulate-overlay = import ./programs/emacs/combobulate.nix;
-      overlays = [ nur.overlays.default
-                   syncorate-el.overlays.emacs
-                   (swarm-overlay swarm)
-                   (combobulate-overlay combobulate.outPath)
-                   sebastiant-emacs-overlay
-                   git-mob.overlays.default
-                 ];
-      homeManagerConfFor = config:
-        { ... }: {
+      overlays = [
+        nur.overlays.default
+        syncorate-el.overlays.emacs
+        (import ./programs/emacs/swarm.nix swarm)
+        (import ./programs/emacs/combobulate.nix combobulate.outPath)
+        (import ./programs/emacs/overlay.nix)
+        git-mob.overlays.default
+      ];
+      homeManagerFor = host: {
+        home-manager.useUserPackages = true;
+        home-manager.users.sebastian = {
           nixpkgs.overlays = overlays;
-          imports = [ config ];
+          imports = [ ./hosts/${host}/home.nix ];
         };
-      darwinSystem = darwin.lib.darwinSystem {
+      };
+    in {
+      nixosConfigurations.t14 = nixpkgs.lib.nixosSystem {
+        system = "x86_64-linux";
+        modules = [
+          nixos-hardware.nixosModules.lenovo-thinkpad-t14
+          ./hosts/t14-nixos/configuration.nix
+          home-manager.nixosModules.home-manager
+          (homeManagerFor "t14-nixos")
+        ];
+      };
+      darwinConfigurations.macbook = darwin.lib.darwinSystem {
         system = "x86_64-darwin";
         modules = [
           ./hosts/macbook/darwin-configuration.nix
-          home-manager.darwinModules.home-manager
-          {
-            home-manager.users.sebastian =
-              homeManagerConfFor ./hosts/macbook/home.nix;
-          }
+          home-manager-darwin.darwinModules.home-manager
+          (homeManagerFor "macbook")
         ];
-        specialArgs = { inherit nixpkgs; };
       };
-      debianSystem = home-manager.lib.homeManagerConfiguration {
+      # Standalone home-manager setup for Debian on the T14. No longer in use,
+      # kept buildable for reference.
+      homeConfigurations.debian = home-manager.lib.homeManagerConfiguration {
         pkgs = import nixpkgs {
           system = "x86_64-linux";
           inherit overlays;
@@ -74,23 +86,5 @@
           }
         ];
       };
-    in {
-      nixosConfigurations.t14 = nixpkgs.lib.nixosSystem {
-        system = "x86_64-linux";
-        modules = [
-          nixos-hardware.nixosModules.lenovo-thinkpad-t14
-          ./hosts/t14-nixos/configuration.nix
-          home-manager.nixosModules.home-manager
-          {
-            home-manager.useUserPackages = true;
-            home-manager.users.sebastian =
-              homeManagerConfFor ./hosts/t14-nixos/home.nix;
-          }
-        ];
-        specialArgs = { inherit nixpkgs; };
-      };
-      debian = debianSystem.activationPackage;
-      defaultPackage.x86_64-linux = debianSystem.activationPackage;
-      defaultPackage.x86_64-darwin = darwinSystem.system;
     };
 }

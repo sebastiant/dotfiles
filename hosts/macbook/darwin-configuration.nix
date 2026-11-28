@@ -1,53 +1,36 @@
-{ pkgs, nix, nixpkgs, config, lib, ... }:
+{ pkgs, ... }:
 {
   imports = [
     ../../programs/non-free.nix
   ];
-  environment.systemPackages = with pkgs;
-    [
-      alacritty
-      cabal-install
-      coreutils
-      docker
-      ffmpeg
-      fswatch
-      gnupg
-      home-manager
-      nodejs
-      openssl
-      reattach-to-user-namespace
-      sqlite
-      tig
-      tree
-      wget
-      yarn
-    ];
 
-  fonts = {
-    packages = with pkgs; [
-      fira-code
-      iosevka
-      aileron
-    ];
-  };
+  environment.systemPackages = with pkgs; [
+    alacritty
+    coreutils
+    docker
+    ffmpeg
+    fswatch
+    nodejs
+    tig
+    wget
+    yarn
+  ];
+
+  fonts.packages = with pkgs; [
+    fira-code
+    iosevka
+    aileron
+  ];
 
   programs.zsh.enable = true;
 
+  system.primaryUser = "sebastian";
   system.stateVersion = 4;
-  users = {
-    users.sebastian = {
-      home = /Users/sebastian;
-    };
-  };
+  users.users.sebastian.home = "/Users/sebastian";
 
   nix = {
-    nixPath = lib.mkForce [
-      "nixpkgs=${nixpkgs}"
-    ];
     package = pkgs.nixVersions.latest;
-    extraOptions = ''
-      experimental-features = nix-command flakes
-    '';
+    settings.experimental-features = [ "nix-command" "flakes" ];
     distributedBuilds = true;
     buildMachines = [ {
       hostName = "nix-docker";
@@ -57,5 +40,4 @@
       maxJobs = 2;
     } ];
   };
-  services.nix-daemon.enable = true;
 }
