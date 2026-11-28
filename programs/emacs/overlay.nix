@@ -4,7 +4,6 @@ let
     (with epkgs; [
       ace-window
       agent-shell
-      alchemist
       beacon
       breadcrumb
       combobulate
@@ -16,8 +15,6 @@ let
       diff-hl
       dockerfile-mode
       eat
-      editorconfig
-      elixir-mode
       elm-mode
       embark
       embark-consult
@@ -28,7 +25,6 @@ let
       helpful
       hide-mode-line
       idle-highlight-mode
-      jsonnet-mode
       just-mode
       ligature
       lsp-dart
@@ -49,15 +45,11 @@ let
       org-tree-slide
       ormolu
       pdf-tools
-      po-mode
       popper
       prettier-js
-      prodigy
       python-black
       python-isort
       rainbow-delimiters
-      restclient
-      ripgrep
       swarm-mode
       syncorate-el
       terraform-mode
@@ -66,7 +58,6 @@ let
       vertico-posframe
       visual-fill-column
       web-mode
-      which-key
       yaml-mode
       yasnippet
     ]);

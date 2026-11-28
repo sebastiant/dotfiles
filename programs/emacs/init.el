@@ -2,21 +2,10 @@
 (setq user-full-name "Sebastian Tunberg")
 (setq user-mail-address "sebastian.tunberg@gmail.com")
 
-(defvar compilation-scroll-output)
-(setq compilation-scroll-output t)
-(defvar compilation-auto-jump-to-first-error)
-(setq compilation-auto-jump-to-first-error t)
-
-(require 'package)
-(setq package-enable-at-startup nil)
-(package-initialize)
-
 ;; Clean buffers and no menu bars
 (setq inhibit-startup-screen t)
 (setq initial-scratch-message nil)
 
-;; Fix file uncrompression problems experienced when using Pgtk. credits: https://github.com/syl20bnr/spacemacs/issues/11585#issuecomment-1233440194
-(auto-compression-mode 1)
 ;; Move betweeen windows using M-<left/right/up/down>
 (windmove-default-keybindings 'meta)
 
@@ -32,6 +21,7 @@
   (version-control t)
   (ignore-window-parameters t)
   (compilation-scroll-output t)
+  (compilation-auto-jump-to-first-error t)
   (visible-bell t)
   :init
   (global-so-long-mode 1)
@@ -64,9 +54,8 @@
 
 
   :config
-    (if (string= system-type "darwin")
-        (setq dired-listing-switches "-aBhl")
-        (setq dired-listing-switches "-agho --group-directories-first")))
+  (setq dired-listing-switches
+        (if (eq system-type 'darwin) "-aBhl" "-agho --group-directories-first")))
 
 (use-package magit
   :custom
@@ -86,7 +75,7 @@
 
 (use-package consult
   :custom ((xref-show-xrefs-function #'consult-xref)
-           (xref-show-definition #'consulr-xref))
+           (xref-show-definitions-function #'consult-xref))
   :bind (("C-c w"   . consult-line)
          ("C-c W"   . consult-focus-lines)
          ("C-x b"   . consult-buffer)
@@ -134,7 +123,8 @@
 (set-keyboard-coding-system 'utf-8)
 
 ;; macOS meta key
-(setq mac-option-modifier 'meta)
+(when (eq system-type 'darwin)
+  (setq mac-option-modifier 'meta))
 
 ;; Always follow symlinks
 (setq vc-follow-symlinks t)
@@ -158,8 +148,6 @@
               (lambda (frame)
                 (with-selected-frame frame
                   (st/set-font-faces)))))
-(if (fboundp 'mac-auto-operator-composition-mode)
-    (mac-auto-operator-composition-mode t))
 
 ;; Editing
 (setq-default indent-tabs-mode nil)
@@ -211,41 +199,14 @@
   :hook (dart-mode . lsp-deferred))
 
 (use-package treesit
-  :init
-  (setq treesit-language-source-alist
-   '((bash "https://github.com/tree-sitter/tree-sitter-bash")
-     (cmake "https://github.com/uyha/tree-sitter-cmake")
-     (css "https://github.com/tree-sitter/tree-sitter-css")
-     (elisp "https://github.com/Wilfred/tree-sitter-elisp")
-     (go "https://github.com/tree-sitter/tree-sitter-go")
-     (haskell "https://github.com/tree-sitter/tree-sitter-haskell")
-     (html "https://github.com/tree-sitter/tree-sitter-html")
-     (javascript "https://github.com/tree-sitter/tree-sitter-javascript" "master" "src")
-     (json "https://github.com/tree-sitter/tree-sitter-json")
-     (make "https://github.com/alemuller/tree-sitter-make")
-     (markdown "https://github.com/ikatyang/tree-sitter-markdown")
-     (python "https://github.com/tree-sitter/tree-sitter-python")
-     (toml "https://github.com/tree-sitter/tree-sitter-toml")
-     (tsx "https://github.com/tree-sitter/tree-sitter-typescript" "master" "tsx/src")
-     (typescript "https://github.com/tree-sitter/tree-sitter-typescript" "master" "typescript/src")
-     (yaml "https://github.com/ikatyang/tree-sitter-yaml")))
   :custom
   (treesit-font-lock-level 4)
   (major-mode-remap-alist
-   '((bash-mode . bash-ts-mode)
-     (css-mode . css-ts-mode)
+   '((css-mode . css-ts-mode)
      (dockerfile-mode . dockerfile-ts-mode)
-     (json-mode . json-ts-mode)
+     (js-json-mode . json-ts-mode)
      (python-mode . python-ts-mode)
-     (tsx-mode . tsx-ts-mode)
-     (typescript-mode . typescript-ts-mode)
      (yaml-mode . yaml-ts-mode))))
-
-(use-package elixir-mode
-  :custom (lsp-elixir-server-command '("elixir-ls"))
-  :hook
-  (elixir-mode . lsp-deferred)
-  (elixir-mode . alchemist-mode))
 
 (use-package elm-mode
   :hook (elm-mode . lsp-deferred))
@@ -254,7 +215,7 @@
   :config (setq haskell-ts-use-indent nil)
   :hook ((haskell-ts-mode . ormolu-format-on-save-mode)
           (haskell-ts-mode . eglot-ensure))
-  :mode "\\.hs$")
+  :mode "\\.hs\\'")
 
 (use-package ormolu
   :custom (ormolu-process-path "ormolu"))
@@ -273,7 +234,7 @@
       (when (buffer-live-p buf)
         (with-current-buffer buf
           (when (derived-mode-p 'haskell-ts-mode)
-            (if-let ((server (eglot-current-server)))
+            (if-let* ((server (eglot-current-server)))
                 (eglot-reconnect server)
               (eglot-ensure))))))
     (advice-add 'envrc--apply :after #'st/eglot-sync-with-envrc)))
@@ -286,9 +247,11 @@
   (dap-python-debugger 'debugpy)
   (dap-python-executable "python3"))
 
-(use-package dap-mode)
+(use-package dap-mode
+  :defer t)
 
-(use-package dap-python)
+(use-package dap-python
+  :after (dap-mode python))
 
 (use-package python-black
   :hook (python-ts-mode . python-black-on-save-mode-enable-dwim))
@@ -315,7 +278,7 @@
   (corfu-quit-at-boundary 'separator)
   (corfu-popupinfo-delay 0.25)
   (corfu-preview-current 'insert)
-  (corfu-preselect-first t)
+  (corfu-preselect 'first)
   :bind (:map corfu-map
               ("M-SPC" . corfu-insert-separator)
               ("TAB" . corfu-insert)
@@ -329,12 +292,6 @@
   :custom
   (lsp-completion-provider :none)
   :commands (lsp lsp-deferred)
-  :config
-    (lsp-register-client
-    (make-lsp-client :new-connection (lsp-stdio-connection "nixd")
-                     :major-modes '(nix-mode)
-                     :priority 0
-                     :server-id 'nixd))
   :bind (:map lsp-mode-map
               ("C-c l a" . lsp-execute-code-action)
               ("M-." . lsp-find-definition)
@@ -352,6 +309,11 @@
   (lsp-completion-mode . st/lsp-mode-setup-completion)
   (lsp-mode . st/lsp-mode-setup)
   :config
+  (lsp-register-client
+   (make-lsp-client :new-connection (lsp-stdio-connection "nixd")
+                    :major-modes '(nix-mode)
+                    :priority 0
+                    :server-id 'nixd))
   (lsp-enable-which-key-integration t))
 
 (use-package lsp-ui
@@ -364,7 +326,6 @@
   (lsp-ui-sideline-show-code-actions nil))
 
 (use-package lsp-treemacs
-  :after lsp
   :commands lsp-treemacs-errors-list)
 
 (use-package yasnippet
@@ -376,26 +337,17 @@
 (use-package web-mode
   :config
   (add-to-list 'auto-mode-alist '("\\.html?\\'" . web-mode))
-  (add-to-list 'auto-mode-alist '("\\.html.eex?\\'" . web-mode))
   :custom
   (web-mode-markup-indent-offset 2)
   (web-mode-css-indent-offset 2)
   (web-mode-code-indent-offset 2))
 
-(use-package css-mode
-  :hook
-  (css-mode . lsp)
-  (scss-mode . lsp))
-
 (use-package typescript-ts-mode
-  :mode "\\.ts*$"
-  :hook (typescript-ts-mode . lsp-deferred)
-  :custom (typescript-indent-level 2))
-
-(use-package tsx-ts-mode
-  :mode "\\.tsx*$"
-  :hook (tsx-ts-mode . lsp-deferred)
-  :custom (typescript-indent-level 2))
+  :mode (("\\.ts\\'" . typescript-ts-mode)
+         ("\\.tsx\\'" . tsx-ts-mode))
+  :hook ((typescript-ts-mode . lsp-deferred)
+         (tsx-ts-mode . lsp-deferred))
+  :custom (typescript-ts-mode-indent-offset 2))
 
 (use-package prettier-js
   :hook (typescript-ts-base-mode . prettier-js-mode))
@@ -489,9 +441,9 @@
                                        (and (org-roam-file-p)
                                             (not (eq 'visible (org-roam-buffer--visibility)))
                                             (org-roam-buffer-toggle))))
-  (org-mode-hook . (lambda ()
-                        (setq-local corfu-auto nil)
-                        (corfu-mode))))
+  (org-mode . (lambda ()
+                (setq-local corfu-auto nil)
+                (corfu-mode))))
   :custom
   (org-roam-directory "~/org/roam")
   (org-roam-completion-everywhere t)
@@ -578,6 +530,7 @@
   :bind (("C-c a a" . st/agent-shell)
          ("C-c a c" . st/agent-shell-claude-code)
          ("C-c a x" . st/agent-shell-codex))
+  :config
   (defun st/agent-shell--with-devshell-env (command)
     (let ((env (agent-shell-make-environment-variables :inherit-env t)))
       (setq agent-shell-anthropic-claude-environment env
@@ -606,13 +559,12 @@
   ("M-g w" . avy-goto-word-1))
 
 (use-package pdf-tools
-  :config
-  (pdf-tools-install)
-  (setq-default pdf-view-display-size 'fit-page))
+  :magic ("%PDF" . pdf-view-mode)
+  :custom (pdf-view-display-size 'fit-page)
+  :config (pdf-tools-install :no-query))
 
 (use-package nov
-  :config
-    (add-to-list 'auto-mode-alist '("\\.epub?\\'" . nov-mode)))
+  :mode ("\\.epub\\'" . nov-mode))
 
 ;; (use-package syncorate
   ;; :custom (syncorate-executable "~/.local/bin/syncorate"))
@@ -635,26 +587,8 @@
                                        "\\\\" "://")))
 
 (use-package swarm-mode
-  :mode "\\.sw*$"
+  :mode "\\.sw\\'"
   :hook (swarm-mode . lsp-deferred))
-
-(use-package jsonnet-mode
-  :after lsp-mode
-  :init
-  (defcustom lsp-jsonnet-executable "jsonnet-language-server"
-    "Command to start the Jsonnet language server."
-    :group 'lsp-jsonnet
-    :risky t
-    :type 'file)
-
-  (add-to-list 'lsp-language-id-configuration '(jsonnet-mode . "jsonnet"))
-
-  (lsp-register-client
-   (make-lsp-client
-    :new-connection (lsp-stdio-connection (lambda () lsp-jsonnet-executable))
-    :activation-fn (lsp-activate-on "jsonnet")
-    :server-id 'jsonnet))
-  :hook (jsonnet-mode . lsp-deferred))
 
 (use-package combobulate
   :custom (combobulate-key-prefix "C-c u")
