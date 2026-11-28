@@ -2,7 +2,7 @@
     "layer": "top",
     "modules-left": ["sway/workspaces", "sway/mode"],
     "modules-center": ["sway/window"],
-    "modules-right": ["wlr/taskbar", "sway/language", "battery", "pulseaudio", "clock"],
+    "modules-right": ["wlr/taskbar", "tray", "sway/language", "battery", "pulseaudio", "clock"],
     "sway/window": {
         "max-length": 50
     },
