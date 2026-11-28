@@ -1,4 +1,4 @@
-{ lib, nixpkgs, pkgs, ... }: {
+{ lib, pkgs, ... }: {
   imports = [ ./hardware-configuration.nix ../../programs/non-free.nix ];
   nixpkgs.overlays = [ (import ../../programs/wayland-overlay.nix) ];
 
@@ -48,8 +48,6 @@
   time.timeZone = "Europe/Stockholm";
 
   networking = {
-    useDHCP = false;
-    interfaces = { wlp0s20f3.useDHCP = true; };
     hostName = "t14";
     networkmanager.enable = true;
   };
@@ -57,20 +55,6 @@
   programs.gnupg.agent = {
     enable = true;
     enableSSHSupport = true;
-  };
-
-  services.pulseaudio = {
-    package = pkgs.pulseaudioFull;
-    extraConfig = ''
-    load-module module-udev-detect ignore_dB=1
-    load-module module-detect
-    load-module module-alsa-card device_id="sofhdadsp" tsched=0
-    load-module module-alsa-source device_id="sofhdadsp"
-    load-module module-alsa-sink device_id="sofhdadsp"
-    set-card-profile alsa_card.sofhdadsp output:analog-stereo+input:analog-stereo
-    set-default-sink alsa_output.sofhdadsp.analog-stereo
-    options snd_hda_intel power_save=0
-  '';
   };
 
   hardware.bluetooth.enable = true;
@@ -84,8 +68,6 @@
     openFirewall = true;
   };
 
-  services.dbus.enable = true;
-  services.dbus.packages =  [ pkgs.pass-secret-service ];
   services.passSecretService.enable = true;
   security.rtkit.enable = true;
   services.pipewire = {
@@ -118,25 +100,10 @@
 
   boot.blacklistedKernelModules = [ "nouveau" "nvidia" ];
 
-  services.autorandr = { enable = true; };
-
   services.udev = {
     extraRules = ''
       ATTRS{idVendor}=="27b8", ATTRS{idProduct}=="01ed", MODE:="666", GROUP="plugdev"
     '';
-  };
-
-  services.xserver.xkb.layout = "us";
-
-  services.picom = {
-    enable = true;
-    backend = "glx";
-    vSync = true;
-    settings = {
-      paint-on-overlay = true;
-      glx-no-stencil = true;
-      glx-no-rebind-pixmap = true;
-    };
   };
 
   services.tailscale.enable = true;
@@ -165,13 +132,9 @@
     shell = pkgs.zsh;
   };
   nix = {
-    extraOptions = ''
-      experimental-features = nix-command flakes
-    '';
-    nixPath = [ "nixpkgs=${nixpkgs}" ];
-    registry.nixpkgs.flake = nixpkgs;
     package = pkgs.nixVersions.latest;
     settings = {
+      experimental-features = [ "nix-command" "flakes" ];
       substituters = [
         "https://nix-community.cachix.org/"
         "https://cache.nixos.org/"
@@ -179,7 +142,6 @@
       trusted-public-keys = [
         "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
       ];
-      allow-import-from-derivation = "true";
     };
 
   };
@@ -189,14 +151,10 @@
   environment.systemPackages = with pkgs;
     [
       alacritty
-      autorandr
       binutils
       brightnessctl
       cmake
-      direnv
       docker-compose
-      dunst
-      feh
       gcc
       gnumake
       intel-gpu-tools
@@ -205,7 +163,6 @@
       libva-utils
       pavucontrol
       pciutils
-      polybar
       pulseaudio
       slack
       spotify
@@ -216,10 +173,6 @@
       glib
       grim
       slurp
-      sway
-      swayidle
-      swaylock
-      wayland
       wdisplays
       wl-clipboard
     ];

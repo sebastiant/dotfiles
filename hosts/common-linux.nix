@@ -1,11 +1,12 @@
 { pkgs, ... }: {
-  programs.home-manager.enable = true;
   services.dunst = {
     enable = true;
     settings = {
       global = {
         monitor = 0;
-        geometry = "600x50-50+65";
+        width = 600;
+        origin = "top-right";
+        offset = "50x65";
         follow = "keyboard";
         transparency = 10;
         frame_color = "#E06C75";
@@ -14,9 +15,7 @@
         horizontal_padding = 8;
         frame_width = 3;
         line_height = 4;
-        format = ''
-          <b>%s</b>
-          %b'';
+        format = "<b>%s</b>\\n%b";
         show_age_threshold = 60;
         separator_height = 2;
         separator_color = "frame";
@@ -58,11 +57,8 @@
     feh
     git-mob
     haskellPackages.yeganesh
-    networkmanager
-    polybar
     powertop
     unixtools.net-tools
-    volctl
   ];
   programs.firefox = {
     enable = true;
@@ -93,7 +89,4 @@
 
   home.file.".config/syncorate/config.yaml".source =
     ../programs/syncorate/config.linux.yaml;
-  home.file.".xmonad/xmonad.hs".source = ../programs/xmonad.hs;
-  xdg.configFile."polybar/config".source = ../programs/polybar/config;
-  xdg.configFile."polybar/launch.sh".source = ../programs/polybar/launch.sh;
 }

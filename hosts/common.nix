@@ -23,11 +23,9 @@
       httpie
       inetutils
       jq
-      jsonnet
       k9s
       kubectx
       lazydocker
-      lorri
       ngrok
       nix-index
       nixfmt
