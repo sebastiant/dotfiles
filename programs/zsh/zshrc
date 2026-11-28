@@ -12,11 +12,9 @@ alias ls="ls -lF"
 export EDITOR="emacsclient -nw"
 export VISUAL=$EDITOR
 
-export TERM="xterm-256color"
-
 setopt interactivecomments
 
-export PATH="$PATH:/usr/local/bin:/bin:/usr/sbin:/sbin:/usr/bin:$HOME/.local/bin:$HOME/.cargo/bin"
+export PATH="$PATH:$HOME/.local/bin"
 
 # For stuff not suppose to be version controlled
 if [ -e ~/.env_custom ]; then

@@ -100,7 +100,6 @@
       ".elasticbeanstalk/*"
       "!.elasticbeanstalk/*.cfg.yml"
       "!.elasticbeanstalk/*.global.yml"
-      "ist"
       "dist-*"
       "cabal-dev"
       "*.o"
