@@ -1,5 +1,4 @@
 ;;; -*- lexical-binding: t -*-
-(setq package-enable-at-startup nil)
 
 ;; UI
 (menu-bar-mode -1)
@@ -7,17 +6,16 @@
 (scroll-bar-mode -1)
 (setq frame-inhibit-implied-resize t)
 
-
-
-;; FileNameHandler
-(defvar file-name-handler-alist-original file-name-handler-alist)
+;; Startup speed: no file name handlers and no garbage collection while
+;; loading, both restored once init is done.
+(defvar st/file-name-handler-alist-original file-name-handler-alist)
 (setq file-name-handler-alist nil)
-
-;; GarbageCollection
-(setq garbage-collection-messages t)
 (setq gc-cons-threshold 402653184
       gc-cons-percentage 0.6)
-(add-hook 'after-init-hook
-          `(lambda ()
-             (setq gc-cons-threshold (* 4 1000 1000))
-             (garbage-collect)) t)
+(add-hook 'emacs-startup-hook
+          (lambda ()
+            (setq file-name-handler-alist
+                  (delete-dups (append file-name-handler-alist
+                                       st/file-name-handler-alist-original)))
+            (setq gc-cons-threshold (* 16 1024 1024)
+                  gc-cons-percentage 0.1)))
